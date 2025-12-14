@@ -8,5 +8,5 @@ STOW_WSL=$(ls -d config/wsl_* 2>/dev/null | xargs -r basename -a)
 
 eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 echo "Installing stows..."
-stow --adopt --dir "$STOW_DIR" --target ~ $STOW_COMMON $STOW_WSL
+stow --verbose=2 --adopt --dir "$STOW_DIR" --target ~ $STOW_COMMON $STOW_WSL
 
