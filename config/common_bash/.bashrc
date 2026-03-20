@@ -124,3 +124,4 @@ fi
 
 # opencode
 export PATH=/home/andrzejsliwa/.opencode/bin:$PATH
+eval "$(ruby ~/.local/bin/try.rb init ~/src/tries)"

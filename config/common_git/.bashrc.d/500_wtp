@@ -1,1 +1,2 @@
 eval "$(wtp shell-init bash)"
+export PATH=/home/andrzejsliwa/.cargo/bin:$PATH
