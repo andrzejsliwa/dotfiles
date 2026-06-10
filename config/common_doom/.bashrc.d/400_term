@@ -1,0 +1,6 @@
+# Use a direct-color (24-bit truecolor) terminal so Doom Emacs renders
+# themes/fonts correctly in the terminal (-nw). Skip inside tmux, which
+# manages its own TERM, and only set it when the terminfo entry exists.
+if [ -z "$TMUX" ] && infocmp xterm-direct >/dev/null 2>&1; then
+	export TERM=xterm-direct
+fi
