@@ -1,0 +1,20 @@
+# kanata "space as control" — tap Space = Space, hold Space = Ctrl.
+# Runs the Windows kanata build from WSL (interop) in the background,
+# pointing it at the dotfiles-managed config and logging to a file.
+
+KANATA_EXE="/mnt/c/Users/andrzej.sliwa/test/kanata_windows_tty_winIOv2_x64.exe"
+KANATA_CFG="$HOME/.config/kanata/kanata.kbd"
+
+space-as-control() {
+	local log_dir="$HOME/.local/state/kanata"
+	local log="$log_dir/kanata.log"
+	mkdir -p "$log_dir"
+	if [ ! -x "$KANATA_EXE" ]; then
+		echo "kanata: exe not found at $KANATA_EXE" >&2
+		return 1
+	fi
+	nohup "$KANATA_EXE" --cfg "$(wslpath -w "$KANATA_CFG")" >"$log" 2>&1 &
+	disown
+	echo "kanata started (space-as-control), pid $! — logging to $log"
+}
+alias sac='space-as-control'

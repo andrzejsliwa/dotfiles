@@ -1,0 +1,17 @@
+(defcfg
+  process-unmapped-keys yes
+)
+
+(defsrc
+  spc
+)
+
+(deflayer base
+  @spc
+)
+
+(defalias
+  ;; tap-hold-press: any other key pressed during the window
+  ;; instantly triggers the hold action (Ctrl), so chords feel snappy
+  spc (tap-hold-press 200 200 spc lctl)
+)
