@@ -1,0 +1,4 @@
+# Use the shared Emacs daemon (the 'e' command) as the default editor.
+# Overrides the EDITOR=nvim set earlier in 400_editor.
+export EDITOR=e
+export VISUAL=e

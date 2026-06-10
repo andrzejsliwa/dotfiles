@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Open files in a shared Emacs (Doom) daemon, starting it in the background
+# on first use. Blocks until the frame is closed, so it is safe as $EDITOR.
+# Companions: e-logs (tail the daemon log), e-stop (kill the daemon).
+
+LOG="${XDG_STATE_HOME:-$HOME/.local/state}/emacs/daemon.log"
+
+# Start the daemon if it is not already reachable.
+if ! emacsclient -e t >/dev/null 2>&1; then
+	mkdir -p "$(dirname "$LOG")"
+	nohup emacs --fg-daemon >"$LOG" 2>&1 &
+	disown
+	# Wait (up to ~15s) for the server socket to come up.
+	for _ in $(seq 1 150); do
+		if emacsclient -e t >/dev/null 2>&1; then break; fi
+		sleep 0.1
+	done
+fi
+
+# -t = terminal frame; blocks until closed (C-x #). No args -> scratch frame.
+exec emacsclient -t "$@"

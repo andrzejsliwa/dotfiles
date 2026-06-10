@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Stop the Emacs daemon (restores nothing else; just shuts down the server).
+if emacsclient -e t >/dev/null 2>&1; then
+	emacsclient -e '(kill-emacs)' >/dev/null 2>&1
+	echo "emacs daemon stopped"
+else
+	echo "emacs daemon not running"
+fi

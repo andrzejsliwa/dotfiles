@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Run Emacs (Doom) directly in the terminal, no daemon.
+exec emacs -nw "$@"

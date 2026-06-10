@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Follow the Emacs daemon log.
+LOG="${XDG_STATE_HOME:-$HOME/.local/state}/emacs/daemon.log"
+if [ ! -f "$LOG" ]; then
+	echo "emacs: no daemon log at $LOG (start it with 'e')" >&2
+	exit 1
+fi
+exec tail -f "$LOG"
