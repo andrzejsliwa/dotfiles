@@ -26,3 +26,11 @@ sac-logs() {
 	fi
 	tail -f "$KANATA_LOG"
 }
+
+# Stop the running kanata (restores normal keyboard).
+sac-stop() {
+	local exe taskkill
+	exe="$(basename "$KANATA_EXE")"
+	taskkill="$(command -v taskkill.exe || echo /mnt/c/Windows/System32/taskkill.exe)"
+	"$taskkill" /F /IM "$exe" 2>&1
+}
