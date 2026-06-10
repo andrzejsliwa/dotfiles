@@ -4,17 +4,25 @@
 
 KANATA_EXE="$HOME/.config/kanata/kanata_windows_tty_winIOv2_x64.exe"
 KANATA_CFG="$HOME/.config/kanata/kanata.kbd"
+KANATA_LOG="$HOME/.local/state/kanata/kanata.log"
 
 space-as-control() {
-	local log_dir="$HOME/.local/state/kanata"
-	local log="$log_dir/kanata.log"
-	mkdir -p "$log_dir"
+	mkdir -p "$(dirname "$KANATA_LOG")"
 	if [ ! -x "$KANATA_EXE" ]; then
 		echo "kanata: exe not found at $KANATA_EXE" >&2
 		return 1
 	fi
-	nohup "$KANATA_EXE" --cfg "$(wslpath -w "$KANATA_CFG")" >"$log" 2>&1 &
+	nohup "$KANATA_EXE" --cfg "$(wslpath -w "$KANATA_CFG")" >"$KANATA_LOG" 2>&1 &
 	disown
-	echo "kanata started (space-as-control), pid $! — logging to $log"
+	echo "kanata started (space-as-control), pid $! — logging to $KANATA_LOG"
 }
 alias sac='space-as-control'
+
+# Follow the kanata log.
+sac-logs() {
+	if [ ! -f "$KANATA_LOG" ]; then
+		echo "kanata: no log yet at $KANATA_LOG (start it with 'sac')" >&2
+		return 1
+	fi
+	tail -f "$KANATA_LOG"
+}
