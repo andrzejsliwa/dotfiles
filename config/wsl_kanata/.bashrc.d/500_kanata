@@ -2,7 +2,7 @@
 # Runs the Windows kanata build from WSL (interop) in the background,
 # pointing it at the dotfiles-managed config and logging to a file.
 
-KANATA_EXE="/mnt/c/Users/andrzej.sliwa/test/kanata_windows_tty_winIOv2_x64.exe"
+KANATA_EXE="$HOME/.config/kanata/kanata_windows_tty_winIOv2_x64.exe"
 KANATA_CFG="$HOME/.config/kanata/kanata.kbd"
 
 space-as-control() {
