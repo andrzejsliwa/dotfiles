@@ -211,6 +211,72 @@
   (setq cljr-warn-on-eval nil)
   (cljr-add-keybindings-with-prefix "C-c C-m"))
 
+;; ---------------------------------------------------------------------------
+;; Claude / Anthropic integration
+;; ---------------------------------------------------------------------------
+
+;; Claude Code — agentic CLI in a vterm buffer, with an MCP bridge that lets
+;; Claude use Emacs itself (project.el, xref/LSP, imenu, tree-sitter) and review
+;; diffs inside Emacs. Needs the `claude' CLI on PATH.
+;;
+;; In non-evil Doom, `C-c' is the leader, so a bare `C-c a' collides with the
+;; leader's app menu. Bind via the leader instead — this lands at `C-c o c'
+;; ("open" prefix), next to gptel's `C-c o l' menu, and shows up in which-key.
+(use-package! claude-code-ide
+  :defer t
+  :init
+  (map! :leader (:prefix "o" :desc "Claude Code" "c" #'claude-code-ide-menu))
+  :config
+  (setq claude-code-ide-terminal-backend 'vterm)
+  ;; Expose xref/imenu/project/tree-sitter to Claude as MCP tools.
+  (claude-code-ide-emacs-tools-setup))
+
+;; gptel itself (package, popup rules, and the `C-c o l …' leader menu) comes
+;; from Doom's `:tools llm' module. Here we only point it at Claude as the
+;; default backend.
+;;
+;; Key: $ANTHROPIC_API_KEY is a 1Password reference (op://…), so resolve it with
+;; `op read' at call time. If the env var is already a plain key (e.g. the
+;; session was launched under `op run'), use it as-is. Resolved lazily so a
+;; missing/locked op vault never blocks startup.
+;; The 1Password CLI binary. On WSL the working CLI is the *Windows* one
+;; (`op.exe', backed by the desktop app's integration) — the bash `op' is an
+;; alias for it, but `call-process' ignores shell aliases, and the bare Linux
+;; `op' has no account configured. Prefer `op.exe' when present, else `op'
+;; (macOS/Linux). Requires Emacs' `exec-path' to include the Windows paths,
+;; which it does when Emacs is launched from the shell.
+(defvar personal-op-executable
+  (or (executable-find "op.exe") (executable-find "op"))
+  "Path to the 1Password CLI used to resolve `op://' secrets.")
+
+(defvar personal--anthropic-api-key-cache nil
+  "Cached resolved Anthropic API key, so we don't re-run `op read' each call.")
+
+(defun personal-anthropic-api-key ()
+  "Return the Anthropic API key, resolving an `op://' reference via 1Password.
+A successful result is cached for the session; on failure it returns nil and
+retries next call (so signing into `op' later needs no Emacs restart)."
+  (or personal--anthropic-api-key-cache
+      (let ((v (getenv "ANTHROPIC_API_KEY")))
+        (setq personal--anthropic-api-key-cache
+              (cond
+               ((null v) nil)
+               ((string-prefix-p "op://" v)
+                (if (not personal-op-executable)
+                    (progn (message "gptel: no 1Password CLI (op/op.exe) found on exec-path") nil)
+                  (with-temp-buffer
+                    (if (zerop (call-process personal-op-executable nil t nil "read" v))
+                        (string-trim (buffer-string))
+                      (message "gptel: `op read' failed — is the 1Password app/CLI signed in?")
+                      nil))))
+               (t v))))))
+
+(after! gptel
+  (setq gptel-model 'claude-opus-4-8
+        gptel-backend (gptel-make-anthropic "Claude"
+                        :stream t
+                        :key #'personal-anthropic-api-key)))
+
 ;; Modalka modal layer (from personal-modalka.el) — full port.
 ;; Temporarily disabled: remove `:disabled t' to re-enable.
 (use-package! modalka

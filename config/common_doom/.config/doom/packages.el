@@ -54,6 +54,13 @@
 (package! modalka)          ; <escape> modal layer
 (package! clj-refactor)     ; C-c C-m prefix in clojure-mode
 
+;; Claude / Anthropic integration.
+;; gptel itself is provided by Doom's `:tools llm' module (see init.el), which
+;; also pins it and adds gptel-magit/gptel-quick + `C-c o l' leader bindings.
+;; Only Claude Code needs a third-party package:
+(package! claude-code-ide   ; C-c o c — Claude Code CLI + MCP editor bridge
+  :recipe (:host github :repo "manzaltu/claude-code-ide.el"))
+
 ;; Doom's packages are pinned to a specific commit and updated from release to
 ;; release. The `unpin!' macro allows you to unpin single packages...
 ;; (unpin! pinned-package)

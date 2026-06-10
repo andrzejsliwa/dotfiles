@@ -81,6 +81,32 @@ Provided by Doom's `:ui treemacs` module (replaces prelude's `project-persist-dr
 | `C-c o p` | `+treemacs/toggle`        | global     | Toggle project sidebar. |
 | `C-c o P` | `treemacs-find-file`      | global     | Open the sidebar and reveal the current file. |
 
+## 6b. Claude / Anthropic
+
+In non-evil Doom, `C-c` is the **leader**, so these all live under the leader's
+`o` ("open") prefix (which-key will list them).
+
+`claude-code-ide` provides the agentic Claude Code CLI in a vterm buffer with an
+MCP bridge (project.el, xref/LSP, imenu, tree-sitter, in-Emacs diffs). Requires
+the `claude` CLI on `PATH` (uses the CLI's own login — no API key needed).
+
+`gptel` (chat client) is provided by Doom's `:tools llm` module; `config.el`
+only sets Claude as the default backend, resolving the `op://` key in
+`$ANTHROPIC_API_KEY` via `op read`.
+
+| Key         | Command                | Mode/Scope | Source            | Notes |
+|-------------|------------------------|------------|-------------------|-------|
+| `C-c o c`   | `claude-code-ide-menu` | global     | config.el         | Claude Code transient (start/stop/send/diff). Backend: vterm. |
+| `C-c o l l` | `gptel`                | global     | `:tools llm`      | Open a gptel chat buffer (default model `claude-opus-4-8`). |
+| `C-c o l s` | `gptel-send`           | global     | `:tools llm`      | Send region/buffer to Claude. |
+| `C-c o l m` | `gptel-menu`           | global     | `:tools llm`      | gptel transient (model, backend, scope). |
+| `C-c o l a` | `gptel-add`            | global     | `:tools llm`      | Add region/buffer to the context. |
+| `C-c o l r` | `gptel-rewrite`        | global     | `:tools llm`      | Rewrite region in place. |
+| `C-c o l e` | `gptel-quick`          | global     | `:tools llm`      | Quick one-shot explain. |
+
+`gptel-magit` (also from `:tools llm`) adds AI commit-message generation inside
+Magit commit buffers.
+
 ## 7. Mode-local: dired
 
 | Key   | Command             | Mode/Scope        | Source file        | Notes |
