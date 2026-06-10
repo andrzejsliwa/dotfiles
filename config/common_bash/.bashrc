@@ -125,3 +125,7 @@ fi
 # opencode
 export PATH=/home/andrzejsliwa/.opencode/bin:$PATH
 eval "$(ruby ~/.local/bin/try.rb init ~/src/tries)"
+
+# Task Master aliases added on 4/28/2026
+alias tm='task-master'
+alias taskmaster='task-master'
