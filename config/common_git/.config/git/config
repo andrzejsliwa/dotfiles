@@ -1,5 +1,7 @@
 [include]
   path = user
+  # per-platform settings (credential helper), provided by osx_git / wsl_git
+  path = platform
 [alias]
 	co = checkout
   st = status
@@ -12,10 +14,10 @@
 	defaultBranch = main
 [credential "https://github.com"]
 	helper = 
-	helper = !/home/linuxbrew/.linuxbrew/bin/gh auth git-credential
+	helper = !gh auth git-credential
 [credential "https://gist.github.com"]
 	helper = 
-	helper = !/home/linuxbrew/.linuxbrew/bin/gh auth git-credential
+	helper = !gh auth git-credential
 [branch]
   autosetuprebase = always
 [diff]
@@ -39,8 +41,6 @@
 [merge]
   conflictstyle = diff3
 
-[credential]
-	helper = /mnt/c/Program\\ Files/Git/mingw64/bin/git-credential-manager.exe
 [user]
 	email = andrzej.sliwa@gmail.com
 	name = Andrzej Sliwa

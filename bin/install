@@ -1,53 +1,68 @@
 #!/bin/bash
+source "$(dirname "$0")/_platform"
 
-# if brew is not installed
-if ! [ -x "$(command -v brew)" ]; then
-  # Install Homebrew
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+# Homebrew
+if ! load_brew; then
+	/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+	load_brew
 fi
 
-if [ ! -f /usr/bin/gcc ]; then
-  sudo apt update -y
-  sudo apt install build-essential -y
+if [ "$PLATFORM" != osx ] && [ ! -f /usr/bin/gcc ]; then
+	sudo apt update -y
+	sudo apt install build-essential -y
 fi
 
-eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-if ! [ -x "$(command -v stow)" ]; then
-  brew install stow
+if ! command -v stow >/dev/null 2>&1; then
+	brew install stow
 fi
 
 ulimit -n 20000
 if [[ $(ulimit -Sn) -lt 20000 ]]; then
-  echo "Limit of open files is too low ($(ulimit -Sn)), please increase it to 20k or more"
-  exit 1
+	echo "Limit of open files is too low ($(ulimit -Sn)), please increase it to 20k or more"
+	exit 1
 fi
 
-source $HOME/.profile
+[ -f "$HOME/.profile" ] && source "$HOME/.profile"
 
-if [ ! -f /usr/bin/add-apt-repository ]; then
-  sudo apt install software-properties-common -y
+if [ "$PLATFORM" != osx ]; then
+	if [ ! -f /usr/bin/add-apt-repository ]; then
+		sudo apt install software-properties-common -y
+	fi
+
+	echo "Apt-Repositories:"
+	for file in $(platform_files .apt.repos); do
+		[ -f "$file" ] || continue
+		cat "$file"
+		xargs sudo add-apt-repository -y <"$file"
+	done
+
+	sudo apt update -y
+
+	echo "Apt-Get:"
+	for file in $(platform_files .apt.d); do
+		[ -f "$file" ] || continue
+		cat "$file"
+		xargs sudo apt-get install -qq -y <"$file"
+	done
 fi
-
-echo "Apt-Repositories:"
-for file in $(dirname "$0")/../config/*/.apt.repos/*; do
-  cat $file
-  cat $file | xargs sudo add-apt-repository -y
-done
-
-sudo apt update -y
-
-echo "Apt-Get:"
-for file in $(dirname "$0")/../config/*/.apt.d/*; do
-  cat $file
-  cat $file | xargs sudo apt-get install -qq -y
-done
 
 echo "Brew:"
-for file in $(dirname "$0")/../config/*/.brewfile.d/*; do
-  cat $file
-  cat $file | xargs brew install -q
+# Install one formula at a time so a single unavailable one (e.g. Linux-only
+# libnsl on macOS) doesn't abort the whole list.
+failed=()
+for file in $(platform_files .brewfile.d); do
+	[ -f "$file" ] || continue
+	for formula in $(cat "$file"); do
+		brew list "${formula##*/}" >/dev/null 2>&1 && continue
+		echo "brew install $formula"
+		brew install -q "$formula" || failed+=("$formula")
+	done
 done
+if [ ${#failed[@]} -gt 0 ]; then
+	echo "Failed to install: ${failed[*]}" >&2
+fi
 
-if [ ! -f ~/bin/opera ]; then
-  ln -s /mnt/c/Users/andrzej.sliwa/AppData/Local/Programs/Opera\ GX/opera.exe ~/bin/opera
+if [ "$PLATFORM" = wsl ] && [ ! -e ~/bin/opera ]; then
+	mkdir -p ~/bin
+	ln -s "/mnt/c/Users/andrzej.sliwa/AppData/Local/Programs/Opera GX/opera.exe" ~/bin/opera
 fi

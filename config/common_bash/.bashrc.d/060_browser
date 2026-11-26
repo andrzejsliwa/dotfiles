@@ -1,2 +1,5 @@
-export BROWSER=~/bin/opera
-alias xdg-open=~/bin/opera
+# WSL: open links in the Windows browser (symlink created by bin/install).
+if [[ -x ~/bin/opera ]]; then
+  export BROWSER=~/bin/opera
+  alias xdg-open=~/bin/opera
+fi

@@ -1,4 +1,7 @@
-export AWS_VAULT_BACKEND=pass
-export AWS_VAULT_PASS_PASSWORD_STORE_DIR=/home/$USER/.password-store/aws-vault
-export AWS_VAULT_PROMPT=zenity
+# On macOS aws-vault uses the Keychain backend by default.
+if [[ "$(uname -s)" == Linux ]]; then
+  export AWS_VAULT_BACKEND=pass
+  export AWS_VAULT_PASS_PASSWORD_STORE_DIR=$HOME/.password-store/aws-vault
+  export AWS_VAULT_PROMPT=zenity
+fi
 export GPG_TTY=$(tty)

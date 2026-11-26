@@ -9,7 +9,7 @@ alias vim="nvim"
 alias ff="fzf --bind 'enter:become(nvim {})'"
 alias ..="cd .."
 alias ...="cd ../.."
-alias op="op.exe"
+command -v op.exe >/dev/null 2>&1 && alias op="op.exe"
 
 # Compression
 compress() { tar -czf "${1%/}.tar.gz" "${1%/}"; }

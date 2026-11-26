@@ -1,2 +1,2 @@
-eval "$(wtp shell-init bash)"
-export PATH=/home/andrzejsliwa/.cargo/bin:$PATH
+command -v wtp >/dev/null 2>&1 && eval "$(wtp shell-init bash)"
+export PATH=$HOME/.cargo/bin:$PATH

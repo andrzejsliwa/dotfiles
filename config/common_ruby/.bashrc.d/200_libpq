@@ -1,3 +1,5 @@
-export PATH="/home/linuxbrew/.linuxbrew/opt/libpq/bin:$PATH"
-export LDFLAGS="-L/home/linuxbrew/.linuxbrew/opt/libpq/lib"
-export CPPFLAGS="-I/home/linuxbrew/.linuxbrew/opt/libpq/include"
+if [[ -n "$HOMEBREW_PREFIX" && -d "$HOMEBREW_PREFIX/opt/libpq" ]]; then
+  export PATH="$HOMEBREW_PREFIX/opt/libpq/bin:$PATH"
+  export LDFLAGS="-L$HOMEBREW_PREFIX/opt/libpq/lib"
+  export CPPFLAGS="-I$HOMEBREW_PREFIX/opt/libpq/include"
+fi

@@ -1,3 +1,11 @@
-eval "$(pyenv init -)"
-eval "$(_PIPENV_COMPLETE=bash_source pipenv)"
+command -v pyenv >/dev/null 2>&1 && eval "$(pyenv init -)"
 
+# pipenv completion: pipenv >= 2026.5 dropped _PIPENV_COMPLETE in favour of
+# argcomplete; support both so this works on older installs (e.g. WSL) too.
+if command -v register-python-argcomplete >/dev/null 2>&1; then
+  eval "$(register-python-argcomplete pipenv)"
+elif command -v pipenv >/dev/null 2>&1; then
+  _pipenv_completion="$(_PIPENV_COMPLETE=bash_source pipenv 2>/dev/null)"
+  case "$_pipenv_completion" in *complete*) eval "$_pipenv_completion" ;; esac
+  unset _pipenv_completion
+fi

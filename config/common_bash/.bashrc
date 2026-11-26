@@ -123,8 +123,8 @@ if [ -d $HOME/.bashrc.d ]; then
 fi
 
 # opencode
-export PATH=/home/andrzejsliwa/.opencode/bin:$PATH
-eval "$(ruby ~/.local/bin/try.rb init ~/src/tries)"
+export PATH=$HOME/.opencode/bin:$PATH
+[ -f ~/.local/bin/try.rb ] && eval "$(ruby ~/.local/bin/try.rb init ~/src/tries)"
 
 # Task Master aliases added on 4/28/2026
 alias tm='task-master'

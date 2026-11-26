@@ -1,0 +1,65 @@
+# shellcheck shell=bash
+# Sourced by bin/* scripts. Detects the platform, loads Homebrew into PATH and
+# picks the stow packages for this machine:
+#   macOS -> common_* + osx_*
+#   WSL   -> common_* + wsl_*
+
+DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+STOW_DIR="$DOTFILES_DIR/config"
+
+case "$(uname -s)" in
+Darwin) PLATFORM=osx ;;
+Linux)
+	if grep -qi microsoft /proc/version 2>/dev/null; then
+		PLATFORM=wsl
+	else
+		PLATFORM=linux
+	fi
+	;;
+*) PLATFORM=unknown ;;
+esac
+
+load_brew() {
+	local b
+	for b in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+		if [ -x "$b" ]; then
+			eval "$("$b" shellenv)"
+			return 0
+		fi
+	done
+	return 1
+}
+
+# Stow package names (relative to $STOW_DIR) for the current platform.
+stow_packages() {
+	(
+		cd "$STOW_DIR" || exit 1
+		ls -d common_* 2>/dev/null
+		case "$PLATFORM" in
+		osx) ls -d osx_* 2>/dev/null ;;
+		wsl) ls -d wsl_* 2>/dev/null ;;
+		esac
+	)
+}
+
+# Directories that must exist as real directories in $HOME before stowing,
+# otherwise stow folds them into a single symlink pointing into this repo
+# (and anything written there later, e.g. ssh keys, lands in the repo).
+ensure_real_dirs() {
+	mkdir -p "$HOME/bin" "$HOME/.config" "$HOME/.local/share" "$HOME/.local/state" "$HOME/.bashrc.d"
+	if [ ! -d "$HOME/.ssh" ]; then
+		mkdir -p "$HOME/.ssh"
+		chmod 700 "$HOME/.ssh"
+	fi
+}
+
+# Files inside the given special dir (.brewfile.d, .apt.d, ...) of every
+# package for the current platform, one per line.
+platform_files() {
+	local pkg f
+	for pkg in $(stow_packages); do
+		for f in "$STOW_DIR/$pkg/$1"/*; do
+			if [ -f "$f" ]; then echo "$f"; fi
+		done
+	done
+}

@@ -1,34 +1,21 @@
 #!/bin/bash
+source "$(dirname "$0")/_platform"
 
-# if brew is not installed
-if ! [ -x "$(command -v brew)" ]; then
-  # Install Homebrew
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+if ! load_brew; then
+	echo "Homebrew not found, nothing to uninstall" >&2
+	exit 1
 fi
 
-if [ ! -f /usr/bin/gcc ]; then
-  sudo apt update -y
-  sudo apt install build-essential -y
+if [ "$PLATFORM" != osx ]; then
+	for file in $(platform_files .apt.d); do
+		[ -f "$file" ] || continue
+		xargs sudo apt-get remove -y <"$file"
+	done
 fi
 
-eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-if ! [ -x "$(command -v stow)" ]; then
-  brew install stow
-fi
-
-ulimit -n 20000
-if [[ $(ulimit -Sn) -lt 20000 ]]; then
-  echo "Limit of open files is too low ($(ulimit -Sn)), please increase it to 20k or more"
-  exit 1
-fi
-
-source $HOME/.profile
-
-for file in $(dirname "$0")/../config/*/.apt.d/*; do 
-  cat $file | xargs sudo apt-get remove -y
-done 
-
-for file in $(dirname "$0")/../config/*/.brewfile.d/*; do 
-  cat $file | xargs brew remove 
+for file in $(platform_files .brewfile.d); do
+	[ -f "$file" ] || continue
+	for formula in $(cat "$file"); do
+		brew remove "${formula##*/}"
+	done
 done
-
